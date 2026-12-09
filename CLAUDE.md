@@ -36,7 +36,8 @@ plus a "Components" section (Save button, Palette chip, Saved shade row, Palette
 ## Layout
 
 - `src/data/dmc-colors.ts` – generated list of all 454 DMC shades (code, name, hex) from the MIT-licensed
-  `sharlagelfand/dmc` data set; keep its license header. Don't edit by hand.
+  `sharlagelfand/dmc` data set, with 24 outlier colors corrected (listed in its header); keep its license
+  header. Don't edit by hand.
 - `src/data/anchor-colors.ts` – generated list of 442 Anchor shades (four-digit code, name, hex) from the
   MIT-licensed `lindsaylandry/go-cross-stitch` palette; keep its license header. Used for Anchor swatch colors
   and names only. Don't derive DMC↔Anchor pairings from these colors: nearest-color matching agreed with a
