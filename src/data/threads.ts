@@ -30,6 +30,16 @@ export const otherBrand = (brand: Brand): Brand => (brand === "dmc" ? "anchor" :
 const ANCHOR_BY_CODE = new Map<string, Thread>(ANCHOR_COLORS.map(([code, name, hex]) => [code, { code, name, hex }]));
 
 /** Every DMC shade (see dmc-colors.ts), in colour-card order, with its Anchor match when known. */
+/** Orders DMC codes the way DMC's numbered charts do: B5200, BLANC and ECRU first, then 150 … 3866. */
+const byDmcCode = (a: string, b: string): number => {
+  const [na, nb] = [Number(a), Number(b)];
+  const [namedA, namedB] = [Number.isNaN(na), Number.isNaN(nb)];
+  if (namedA && namedB) return a.localeCompare(b);
+  if (namedA || namedB) return namedA ? -1 : 1;
+  return na - nb;
+};
+
+/** Every DMC shade, sorted by DMC code (dmc-colors.ts itself is in colour-card order). */
 export const THREAD_PAIRS: ThreadPair[] = DMC_COLORS.map(([code, name, hex]) => {
   const anchorCode = ANCHOR_MATCHES[code];
   const anchor = anchorCode ? ANCHOR_BY_CODE.get(anchorCode) : undefined;
@@ -37,7 +47,7 @@ export const THREAD_PAIRS: ThreadPair[] = DMC_COLORS.map(([code, name, hex]) => 
     console.warn(`threads.ts: Anchor ${anchorCode} (match for DMC ${code}) is not in anchor-colors.ts`);
   }
   return { id: code, dmc: { code, name, hex }, anchor: anchor ?? null };
-});
+}).sort((a, b) => byDmcCode(a.dmc.code, b.dmc.code));
 
 export const ANCHOR_MATCH_COUNT = THREAD_PAIRS.filter((p) => p.anchor).length;
 
