@@ -41,8 +41,10 @@ plus a "Components" section (Save button, Palette chip, Saved shade row, Palette
   MIT-licensed `lindsaylandry/go-cross-stitch` palette; keep its license header. Used for Anchor swatch colors
   and names only. Don't derive DMC↔Anchor pairings from these colors: nearest-color matching agreed with a
   published chart for only ~9% of shades, because the two community color lists aren't measured the same way.
-- `src/data/anchor-matches.ts` – generated DMC code → Anchor code table (449 matches) from the Cyberstitchers
-  chart; source PDF is in `data-sources/` (gitignored, never deploy it). Several close options → nearest color.
+- `src/data/anchor-matches.ts` – generated DMC code → Anchor code table (453 matches) from the chart rows of
+  The Cross Stitch Pattern Maker's DMC → Anchor table (code pairings only); its closest-color guesses are
+  replaced by the Cyberstitchers chart (PDF in `data-sources/`, gitignored, never deploy it). Never pick
+  between pairings by swatch color.
 - `src/data/threads.ts` – the shade library (`THREAD_PAIRS`: one pair per DMC shade, `anchor` is null when
   no match is known), the DMC → Anchor pairing from `anchor-matches.ts`, `findPairs`, lookup helpers (`findPair`
   accepts "46", "0046", "anchor 46", "white").
