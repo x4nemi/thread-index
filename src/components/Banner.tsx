@@ -1,17 +1,70 @@
-// Decorative cross-stitch "chart": a few clusters of × stitches on a grid.
-const STITCHES: Array<[number, number, string]> = [
-  // [column, row, color]
-  [12, 3, "#e9b3a8"], [13, 3, "#e9b3a8"], [12, 4, "#e9b3a8"], [13, 4, "#d9734f"], [14, 4, "#e9b3a8"],
-  [11, 5, "#f2efe6"], [12, 5, "#d9734f"], [13, 5, "#d9734f"], [14, 5, "#d9734f"], [15, 5, "#f2efe6"],
-  [12, 6, "#f2efe6"], [13, 6, "#d9734f"], [14, 6, "#f2efe6"], [13, 7, "#9fbf8f"], [13, 8, "#9fbf8f"],
-  [12, 9, "#9fbf8f"], [14, 9, "#9fbf8f"], [11, 10, "#9fbf8f"], [13, 10, "#9fbf8f"], [15, 10, "#9fbf8f"],
-  [21, 4, "#f2d27a"], [22, 4, "#f2d27a"], [23, 4, "#f2d27a"], [20, 5, "#f2d27a"], [21, 5, "#e8a33d"],
-  [22, 5, "#e8a33d"], [23, 5, "#f2d27a"], [24, 5, "#f2d27a"], [21, 6, "#f2d27a"], [22, 6, "#e8a33d"],
-  [23, 6, "#f2d27a"], [22, 7, "#9fbf8f"], [22, 8, "#9fbf8f"], [21, 9, "#9fbf8f"], [23, 9, "#9fbf8f"],
-  [6, 8, "#f2efe6"], [7, 8, "#f2efe6"], [6, 9, "#e9b3a8"], [7, 9, "#f2efe6"], [8, 9, "#f2efe6"],
-  [7, 10, "#9fbf8f"], [7, 11, "#9fbf8f"], [17, 11, "#f2efe6"], [18, 11, "#e9b3a8"], [17, 12, "#f2efe6"],
-  [26, 9, "#f2efe6"], [27, 9, "#e9b3a8"], [26, 10, "#f2efe6"], [27, 10, "#f2efe6"], [27, 11, "#9fbf8f"],
+// Decorative cross-stitch chart from the Figma "Cross-stitch banner" (Botanical cross-stitch chart).
+// Drawn as SVG in a 606 × 282 frame, with a 10px grid; each stitch is an × centered on a grid crossing.
+
+/** Thread colors used by the chart, keyed by the letter used in CHART. */
+const THREADS: Record<string, string> = {
+  a: "#7d977c", // sage
+  b: "#e3a991", // peach
+  c: "#8fa98a", // light sage
+  d: "#d7b174", // gold
+  e: "#c8b688", // straw
+  f: "#c8886c", // terracotta
+  g: "#aab698", // pale sage
+  h: "#e4c98c", // light gold
+  i: "#af6a60", // brick
+  j: "#eac3b5", // blush
+  k: "#b47e7c", // rose
+  l: "#fae4ac", // cream highlight
+};
+
+/**
+ * The chart, one string per grid row and one character per grid column ("." = no stitch).
+ * Row 0 / column 0 here sit at grid crossing (CHART_COL, CHART_ROW) of the frame.
+ */
+const CHART = [
+  ".........i",
+  ".........bb..bf",
+  ".........bbbbff...e........f",
+  ".........ibbffb..eee.......dd...eeee",
+  "......ibbbiddbb...e........dd.hd",
+  "......ibbbdldfffb.......fddfdhhd",
+  "........iibddfffb........dddldd",
+  "........ibbfff...........fdddhhh",
+  ".e......bbbbffa..........dddhdhh",
+  "eee.....ii..ffaa.........fadhd....e",
+  ".e...........bag.....b....a.hd....e",
+  "...............ca..k.bbbb.a......eee",
+  "................c..bbkkjbaa.......e",
+  "................aa..kddjgc..ga",
+  "....e......gca...acbbjjjj.cga",
+  "....e.......acg..cg..bjaacga...c",
+  "...eee.ca....gaccg...aba.ga..gcc",
+  "....e..agc.....cgaa..aacg...gcc.....e",
+  ".........acg...gc.a.cacg...acc.....eee",
+  "...........aa..ccagcac...aa.........e",
+  "............aa..agcaaa.aa",
+  ".............aa...aca",
+  "...................aa",
 ];
+
+const FRAME_W = 606;
+const FRAME_H = 282;
+const PITCH = 10;
+const CHART_COL = 14;
+const CHART_ROW = 3;
+/** Grid lines are 1px wide; their centers (and the stitch centers) sit at these offsets. */
+const GRID_X = 0.5;
+const GRID_Y = 1.3;
+/** Half the width of one × (each arm runs corner to corner of a PITCH × PITCH cell, inset). */
+const ARM = 3.2;
+
+const STITCHES = CHART.flatMap((row, r) =>
+  [...row].flatMap((key, c) =>
+    THREADS[key]
+      ? [{ x: (CHART_COL + c) * PITCH + GRID_X, y: (CHART_ROW + r) * PITCH + GRID_Y, color: THREADS[key] }]
+      : [],
+  ),
+);
 
 export function Banner() {
   return (
@@ -26,12 +79,40 @@ export function Banner() {
         <p className="banner-intro">Compare DMC and Anchor shades and find a substitute by thread number.</p>
       </div>
       <div className="banner-chart" aria-hidden="true">
-        {STITCHES.map(([col, row, color]) => (
-          <span key={`${col}-${row}`} className="stitch" style={{ gridColumn: col, gridRow: row, color }}>
-            ×
-          </span>
-        ))}
-        <span className="mono-label banner-caption">FIG. 01 / BOTANICAL SAMPLER</span>
+        <svg
+          className="banner-stitches"
+          viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <pattern
+              id="banner-grid"
+              width={PITCH}
+              height={PITCH}
+              x={GRID_X - 0.5}
+              y={GRID_Y - 0.5}
+              patternUnits="userSpaceOnUse"
+            >
+              <path d={`M0 0.5H${PITCH}M0.5 0V${PITCH}`} stroke="rgb(255 255 255 / 0.09)" strokeWidth={1} />
+            </pattern>
+          </defs>
+          {/* Extends past the frame so the grid fills the panel at any aspect ratio. */}
+          <rect x={-FRAME_W} y={-FRAME_H} width={FRAME_W * 3} height={FRAME_H * 3} fill="url(#banner-grid)" />
+          <g strokeWidth={1.6} strokeLinecap="round" fill="none">
+            {STITCHES.map(({ x, y, color }) => (
+              <path
+                key={`${x}-${y}`}
+                d={`M${x - ARM} ${y - ARM}l${ARM * 2} ${ARM * 2}M${x + ARM} ${y - ARM}l${-ARM * 2} ${ARM * 2}`}
+                stroke={color}
+              />
+            ))}
+          </g>
+        </svg>
+        <span className="banner-corner is-tl" />
+        <span className="banner-corner is-tr" />
+        <span className="banner-corner is-bl" />
+        <span className="banner-corner is-br" />
+        <span className="mono-label banner-caption">{"FIG. 01  /  BOTANICAL SAMPLER"}</span>
       </div>
     </section>
   );

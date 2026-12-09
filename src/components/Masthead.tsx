@@ -26,10 +26,6 @@ export function Masthead() {
           aria-current={onPalettes ? "page" : undefined}
         >
           <HeartIcon size={16} />
-          <span>My palettes</span>
-          <span className="count-pill" aria-label={`${saved.length} saved`}>
-            {saved.length}
-          </span>
         </Link>
         <p className="material-label">
           <span className="mono-label">DMC / ANCHOR</span>
