@@ -1,4 +1,6 @@
 import { ANCHOR_COLORS } from "./anchor-colors";
+// DMC code → Anchor code. Each Anchor shade's name and swatch color come from anchor-colors.ts.
+import { ANCHOR_MATCHES } from "./anchor-matches";
 import { DMC_COLORS } from "./dmc-colors";
 
 export type Brand = "dmc" | "anchor";
@@ -26,21 +28,6 @@ export const otherBrand = (brand: Brand): Brand => (brand === "dmc" ? "anchor" :
 
 /** Every Anchor shade (see anchor-colors.ts), keyed by its four-digit code. */
 const ANCHOR_BY_CODE = new Map<string, Thread>(ANCHOR_COLORS.map(([code, name, hex]) => [code, { code, name, hex }]));
-
-/**
- * Known Anchor matches, keyed by DMC code. These are the samples from the Figma design.
- * Only the pairing lives here; each Anchor shade's name and swatch color come from anchor-colors.ts.
- */
-const ANCHOR_MATCHES: Record<string, string> = {
-  "666": "0046",
-  "947": "0330",
-  "307": "0289",
-  "3816": "0876",
-  "809": "0130",
-  "3807": "0122",
-  "603": "0057",
-  "310": "0403",
-};
 
 /** Every DMC shade (see dmc-colors.ts), in colour-card order, with its Anchor match when known. */
 export const THREAD_PAIRS: ThreadPair[] = DMC_COLORS.map(([code, name, hex]) => {
@@ -71,13 +58,16 @@ const normalizeCode = (value: string): string => {
   return code === "white" ? "blanc" : code;
 };
 
-export function findPair(brand: Brand, query: string): ThreadPair | undefined {
+/** Every pair whose `brand` code matches. One Anchor shade can be the match for several DMC shades. */
+export function findPairs(brand: Brand, query: string): ThreadPair[] {
   const wanted = normalizeCode(query);
-  if (!wanted) return undefined;
-  return THREAD_PAIRS.find((p) => {
+  if (!wanted) return [];
+  return THREAD_PAIRS.filter((p) => {
     const thread = p[brand];
     return thread !== null && normalizeCode(thread.code) === wanted;
   });
 }
+
+export const findPair = (brand: Brand, query: string): ThreadPair | undefined => findPairs(brand, query)[0];
 
 export const EXAMPLE_PAIR_IDS = ["666", "3816", "310"];

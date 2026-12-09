@@ -7,7 +7,7 @@ import {
   EXAMPLE_PAIR_IDS,
   PENDING_CODE,
   THREAD_PAIRS,
-  findPair,
+  findPairs,
   getPair,
   otherBrand,
   type Brand,
@@ -18,8 +18,11 @@ import { ArrowRightIcon, CloseIcon, InfoIcon, SearchIcon } from "./Icons";
 import { SaveButton } from "./SaveButton";
 import { swatchProps } from "./swatch";
 
-/** `unmatched`: the shade that was selected before switching to Anchor, when it has no Anchor match. */
-type Lookup = { query: string; pair: ThreadPair | undefined; unmatched?: ThreadPair };
+/**
+ * `others`: further pairs with the same code (an Anchor shade can match several DMC shades).
+ * `unmatched`: the shade that was selected before switching to Anchor, when it has no Anchor match.
+ */
+type Lookup = { query: string; pair: ThreadPair | undefined; others?: ThreadPair[]; unmatched?: ThreadPair };
 
 export function ConverterWorkspace() {
   const [brand, setBrand] = useState<Brand>("dmc");
@@ -27,7 +30,8 @@ export function ConverterWorkspace() {
   const [lookup, setLookup] = useState<Lookup>({ query: "666", pair: getPair("666") });
 
   const runLookup = (value: string, forBrand: Brand = brand) => {
-    setLookup({ query: value, pair: findPair(forBrand, value) });
+    const [pair, ...others] = findPairs(forBrand, value);
+    setLookup({ query: value, pair, others });
   };
 
   const switchBrand = (next: Brand) => {
@@ -143,7 +147,7 @@ function BrandToggle({ value, onChange }: { value: Brand; onChange: (brand: Bran
 }
 
 function MatchDetails({ brand, lookup }: { brand: Brand; lookup: Lookup }) {
-  const { pair, query, unmatched } = lookup;
+  const { pair, query, others = [], unmatched } = lookup;
   const match = pair ? pair[otherBrand(brand)] : null;
   return (
     <div className="match" aria-live="polite">
@@ -155,6 +159,17 @@ function MatchDetails({ brand, lookup }: { brand: Brand; lookup: Lookup }) {
         <>
           <ThreadRow brand={brand} thread={pair[brand]!} tone="source" />
           <ThreadRow brand={otherBrand(brand)} thread={pair[otherBrand(brand)]} tone="match" />
+          {others.length > 0 && (
+            <p className="also-matches">
+              Also a close match for{" "}
+              {others.map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 && ", "}
+                  <strong>DMC {p.dmc.code}</strong> {p.dmc.name}
+                </span>
+              ))}
+            </p>
+          )}
           <div className="match-save">
             <SaveButton pairId={pair.id} />
             <span>Save this pair to your palettes</span>

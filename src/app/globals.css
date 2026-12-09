@@ -518,6 +518,17 @@ a {
   color: var(--muted);
 }
 
+.also-matches {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.also-matches strong {
+  font-family: var(--font-mono), monospace;
+  font-weight: 500;
+  color: var(--ink);
+}
+
 .match-save {
   display: flex;
   align-items: center;
