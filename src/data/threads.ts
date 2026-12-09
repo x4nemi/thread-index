@@ -48,14 +48,14 @@ export const getPair = (id: string): ThreadPair | undefined => PAIRS_BY_ID.get(i
 /** Shown in place of the Anchor code while a pair has no Anchor match. */
 export const PENDING_CODE = "—";
 
-/** "0046", "46", "anchor 46" and "Anchor 0046" all normalize to "46"; "white" finds BLANC. */
+/** "0046", "46", "anchor 46" and "Anchor 0046" all normalize to "46"; "white" and "blanco" find BLANC. */
 const normalizeCode = (value: string): string => {
   const code = value
     .trim()
     .toLowerCase()
     .replace(/^(dmc|anchor|anc)\s*/, "")
     .replace(/^0+(?=\d)/, "");
-  return code === "white" ? "blanc" : code;
+  return code === "white" || code === "blanco" ? "blanc" : code;
 };
 
 /** Every pair whose `brand` code matches. One Anchor shade can be the match for several DMC shades. */

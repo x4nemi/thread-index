@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/lib/i18n";
+
 // Decorative cross-stitch chart from the Figma "Cross-stitch banner" (Botanical cross-stitch chart).
 // Drawn as SVG in a 606 × 282 frame, with a 10px grid; each stitch is an × centered on a grid crossing.
 
@@ -67,16 +71,17 @@ const STITCHES = CHART.flatMap((row, r) =>
 );
 
 export function Banner() {
+  const t = useT().banner;
   return (
     <section className="banner" aria-labelledby="banner-title">
       <div className="banner-copy">
-        <p className="mono-label banner-kicker">THE EMBROIDERY FLOSS CONVERTER</p>
+        <p className="mono-label banner-kicker">{t.kicker}</p>
         <h1 id="banner-title" className="banner-title">
-          Find your
+          {t.title1}
           <br />
-          <em>thread match.</em>
+          <em>{t.title2}</em>
         </h1>
-        <p className="banner-intro">Compare DMC and Anchor shades and find a substitute by thread number.</p>
+        <p className="banner-intro">{t.intro}</p>
       </div>
       <div className="banner-chart" aria-hidden="true">
         <svg
@@ -112,7 +117,7 @@ export function Banner() {
         <span className="banner-corner is-tr" />
         <span className="banner-corner is-bl" />
         <span className="banner-corner is-br" />
-        <span className="mono-label banner-caption">{"FIG. 01  /  BOTANICAL SAMPLER"}</span>
+        <span className="mono-label banner-caption">{t.caption}</span>
       </div>
     </section>
   );

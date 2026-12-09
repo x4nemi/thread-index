@@ -209,6 +209,13 @@ a {
   gap: 24px;
 }
 
+.language-toggle button {
+  font-family: var(--font-mono), monospace;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
 .palettes-link {
   display: inline-flex;
   align-items: center;
@@ -1264,6 +1271,10 @@ a {
 
   .material-label {
     display: none;
+  }
+
+  .masthead-actions {
+    gap: 10px;
   }
 
   .shade-grid {

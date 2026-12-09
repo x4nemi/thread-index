@@ -46,11 +46,14 @@ plus a "Components" section (Save button, Palette chip, Saved shade row, Palette
 - `src/data/threads.ts` – the shade library (`THREAD_PAIRS`: one pair per DMC shade, `anchor` is null when
   no match is known), the DMC → Anchor pairing from `anchor-matches.ts`, `findPairs`, lookup helpers (`findPair`
   accepts "46", "0046", "anchor 46", "white").
+- `src/lib/i18n.ts` – English/Spanish UI strings (`useT()`), language choice in `localStorage`
+  (`thread-index:locale`, else the browser language). Pages pre-render in English and switch on load.
+  Add every new UI string to both `en` and `es`; thread names stay in English as the makers publish them.
 - `src/lib/store.ts` – client store (`useThreadStore`, `threadActions`) built on `useSyncExternalStore`
   and `localStorage`. Pair ids are DMC codes.
 - `src/components/ConverterWorkspace.tsx` – lookup card (DMC/Anchor toggle, search, match) + shade library
 - `src/components/PaletteBoard.tsx` – My palettes page: saved tray, palettes, drag and drop
-- `src/components/Masthead.tsx` – header (My palettes link with saved count) and footer
+- `src/components/Masthead.tsx` – header (My palettes link, EN/ES toggle) and footer
 - `src/app/page.tsx` (converter) and `src/app/palettes/page.tsx`
 
 ## Conventions

@@ -24,6 +24,7 @@ import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useS
 import { CSS, getEventCoordinates, type Coordinates } from "@dnd-kit/utilities";
 import { PENDING_CODE, getPair, type ThreadPair } from "@/data/threads";
 import { flyItems } from "@/lib/flight";
+import { useT } from "@/lib/i18n";
 import { threadActions, useThreadStore, type Palette } from "@/lib/store";
 import { ArrowLeftIcon, CloseIcon, GripIcon, HeartIcon, PlusIcon, TrashIcon } from "./Icons";
 import { swatchProps } from "./swatch";
@@ -134,6 +135,7 @@ const sameTarget = (a: DropTarget | null, b: DropTarget | null) =>
 
 export function PaletteBoard() {
   const { saved, palettes } = useThreadStore();
+  const t = useT().palettes;
   const [active, setActive] = useState<DragRef | null>(null);
   const [drop, setDrop] = useState<DropTarget | null>(null);
   const [pointerInDrawer, setPointerInDrawer] = useState(false);
@@ -228,17 +230,14 @@ export function PaletteBoard() {
       <div className="palettes-header">
         <div>
           <Link href="/" className="back-link">
-            <ArrowLeftIcon /> Back to converter
+            <ArrowLeftIcon /> {t.back}
           </Link>
-          <p className="mono-label kicker">03 / MY PALETTES</p>
-          <h1 className="page-title">Your thread palettes</h1>
-          <p className="page-intro">
-            Save shades from the library, group them into palettes and drag them into any order. Every color shows
-            its DMC shade and the Anchor match together.
-          </p>
+          <p className="mono-label kicker">{t.kicker}</p>
+          <h1 className="page-title">{t.title}</h1>
+          <p className="page-intro">{t.intro}</p>
         </div>
-        <button type="button" className="primary-button" onClick={() => threadActions.createPalette()}>
-          <PlusIcon /> New palette
+        <button type="button" className="primary-button" onClick={() => threadActions.createPalette(t.untitled)}>
+          <PlusIcon /> {t.newPalette}
         </button>
       </div>
 
@@ -267,9 +266,9 @@ export function PaletteBoard() {
             ))}
             {palettes.length === 0 && (
               <div className="card empty-state">
-                <p>No palettes yet.</p>
-                <button type="button" className="primary-button" onClick={() => threadActions.createPalette()}>
-                  <PlusIcon /> Create your first palette
+                <p>{t.empty}</p>
+                <button type="button" className="primary-button" onClick={() => threadActions.createPalette(t.untitled)}>
+                  <PlusIcon /> {t.createFirst}
                 </button>
               </div>
             )}
@@ -300,18 +299,19 @@ function SavedTray({
   listRef: Ref<HTMLUListElement>;
   docked: boolean;
 }) {
+  const t = useT().palettes;
   return (
     <section className={`card saved-tray ${docked ? "is-docked" : ""}`} aria-labelledby="saved-title">
       <div className="tray-heading">
         <div className="tray-kicker-row">
-          <span className="mono-label kicker">SAVED SHADES</span>
-          <span className="mono-label">{String(saved.length).padStart(2, "0")} SAVED</span>
+          <span className="mono-label kicker">{t.savedKicker}</span>
+          <span className="mono-label">{t.savedCount(saved.length)}</span>
         </div>
         <h2 id="saved-title" className="tray-title">
-          Your saved colors
+          {t.savedTitle}
         </h2>
         <p className="muted-text">
-          Tap the heart on any library card to save it here, then drag a shade into a palette.
+          {t.savedHelp}
         </p>
       </div>
       {saved.length ? (
@@ -323,7 +323,7 @@ function SavedTray({
         </ul>
       ) : (
         <p className="empty-note">
-          No saved colors yet. <Link href="/">Browse the library</Link> and tap the heart on a shade.
+          {t.noSaved} <Link href="/">{t.browse}</Link> {t.noSavedEnd}
         </p>
       )}
     </section>
@@ -348,12 +348,13 @@ function SavedRowBody({
   handleProps?: HTMLAttributes<HTMLButtonElement>;
   lifted?: boolean;
 }) {
+  const t = useT().palettes;
   return (
     <div className={`saved-row ${lifted ? "is-lifted" : ""}`}>
       <button
         type="button"
         className="drag-handle"
-        aria-label={`Drag DMC ${pair.dmc.code} into a palette`}
+        aria-label={t.dragInto(pair.dmc.code)}
         {...handleProps}
       >
         <GripIcon />
@@ -367,14 +368,14 @@ function SavedRowBody({
           DMC {pair.dmc.code} · ANC {pair.anchor?.code ?? PENDING_CODE}
         </span>
         <span className="muted-text">
-          {pair.dmc.name} · {pair.anchor?.name ?? "Anchor match pending"}
+          {pair.dmc.name} · {pair.anchor?.name ?? t.anchorPending}
         </span>
       </span>
       {!lifted && (
         <button
           type="button"
           className="icon-button unsave"
-          aria-label={`Remove DMC ${pair.dmc.code} from saved colors`}
+          aria-label={t.unsave(pair.dmc.code)}
           onClick={() => threadActions.toggleSaved(pair.id)}
         >
           <HeartIcon filled size={15} />
@@ -397,13 +398,14 @@ function SavedDrawer({
   drawerRef: Ref<HTMLElement>;
   listRef: Ref<HTMLUListElement>;
 }) {
+  const t = useT().palettes;
   return (
-    <aside ref={drawerRef} className={`saved-drawer ${open ? "is-open" : ""}`} aria-label="Saved shades" inert={!open}>
+    <aside ref={drawerRef} className={`saved-drawer ${open ? "is-open" : ""}`} aria-label={t.drawerLabel} inert={!open}>
       <div className="drawer-bg" aria-hidden="true" />
       <div className="drawer-content">
         <div className="drawer-heading">
-          <span className="mono-label kicker">SAVED · </span>
-          <span className="muted-text drawer-hint">Drag a shade onto a palette</span>
+          <span className="mono-label kicker">{t.drawerKicker}</span>
+          <span className="muted-text drawer-hint">{t.drawerHint}</span>
         </div>
         <ul ref={listRef} className="drawer-list">
           {saved.map((id) => {
@@ -434,12 +436,13 @@ function DrawerItemBody({
   handleProps?: HTMLAttributes<HTMLButtonElement>;
   lifted?: boolean;
 }) {
+  const t = useT().palettes;
   return (
     <div className={`drawer-item ${lifted ? "is-lifted" : ""}`}>
       <button
         type="button"
         className="drag-handle"
-        aria-label={`Drag DMC ${pair.dmc.code} into a palette`}
+        aria-label={t.dragInto(pair.dmc.code)}
         {...handleProps}
       >
         <GripIcon />
@@ -460,6 +463,7 @@ function DrawerItemBody({
 
 function PaletteCard({ palette, saved, drop }: { palette: Palette; saved: string[]; drop: DropTarget | null }) {
   const { setNodeRef } = useDroppable({ id: paletteDropId(palette.id) });
+  const t = useT().palettes;
   const addable = saved.filter((id) => !palette.colors.includes(id));
   const count = palette.colors.length;
   // Insertion marker for colors coming from the saved tray or another palette.
@@ -473,27 +477,27 @@ function PaletteCard({ palette, saved, drop }: { palette: Palette; saved: string
           <input
             className="palette-name"
             value={palette.name}
-            aria-label="Palette name"
+            aria-label={t.nameLabel}
             onChange={(e) => threadActions.renamePalette(palette.id, e.target.value)}
           />
           <p className="mono-label">
-            {String(count).padStart(2, "0")} {count === 1 ? "COLOR" : "COLORS"} · DMC + ANCHOR
+            {t.colorCount(count)}
           </p>
         </div>
         <div className="palette-actions">
           {drop?.duplicate ? (
-            <span className="drag-hint duplicate-hint mono-label">ALREADY IN THIS PALETTE</span>
+            <span className="drag-hint duplicate-hint mono-label">{t.duplicate}</span>
           ) : (
             <span className="drag-hint mono-label">
-              <GripIcon /> {drop ? "RELEASE TO PLACE" : "DRAG TO REORDER"}
+              <GripIcon /> {drop ? t.release : t.reorderHint}
             </span>
           )}
           <button
             type="button"
             className="icon-button"
-            aria-label={`Delete ${palette.name}`}
+            aria-label={t.deleteLabel(palette.name)}
             onClick={() => {
-              if (window.confirm(`Delete “${palette.name}”? This can't be undone.`)) {
+              if (window.confirm(t.deleteConfirm(palette.name))) {
                 threadActions.deletePalette(palette.id);
               }
             }}
@@ -513,14 +517,14 @@ function PaletteCard({ palette, saved, drop }: { palette: Palette; saved: string
           })}
           <li className={`drop-slot ${markerAt === count ? "drop-before is-target" : ""}`}>
             <PlusIcon size={18} />
-            <span>Drop a saved shade here</span>
+            <span>{t.dropHere}</span>
             {addable.length > 0 && (
               <select
-                aria-label={`Add a saved shade to ${palette.name}`}
+                aria-label={t.addLabel(palette.name)}
                 value=""
                 onChange={(e) => e.target.value && threadActions.addToPalette(palette.id, e.target.value)}
               >
-                <option value="">or pick one…</option>
+                <option value="">{t.pickOne}</option>
                 {addable.map((id) => {
                   const p = getPair(id)!;
                   return (
@@ -568,14 +572,15 @@ function ChipBody({
   onRemove?: () => void;
   lifted?: boolean;
 }) {
+  const t = useT().palettes;
   return (
     <div className={`palette-chip ${lifted ? "is-lifted" : ""}`}>
       <div className="chip-top">
-        <button type="button" className="drag-handle" aria-label={`Reorder DMC ${pair.dmc.code}`} {...handleProps}>
+        <button type="button" className="drag-handle" aria-label={t.reorder(pair.dmc.code)} {...handleProps}>
           <GripIcon style={{ transform: "rotate(90deg)" }} />
         </button>
         {onRemove && (
-          <button type="button" className="chip-remove" aria-label={`Remove DMC ${pair.dmc.code}`} onClick={onRemove}>
+          <button type="button" className="chip-remove" aria-label={t.removeChip(pair.dmc.code)} onClick={onRemove}>
             <CloseIcon size={14} />
           </button>
         )}
