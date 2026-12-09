@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy": "next build && swa deploy ./out --deployment-token \"$(az staticwebapp secrets list -n dmc-anchor -g thread --query properties.apiKey -o tsv)\" --env production --no-use-keychain"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

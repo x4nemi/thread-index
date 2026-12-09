@@ -22,10 +22,11 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS, getEventCoordinates, type Coordinates } from "@dnd-kit/utilities";
-import { getPair, type ThreadPair } from "@/data/threads";
+import { PENDING_CODE, getPair, type ThreadPair } from "@/data/threads";
 import { flyItems } from "@/lib/flight";
 import { threadActions, useThreadStore, type Palette } from "@/lib/store";
 import { ArrowLeftIcon, CloseIcon, GripIcon, HeartIcon, PlusIcon, TrashIcon } from "./Icons";
+import { swatchProps } from "./swatch";
 
 // ---- drag ids --------------------------------------------------------------
 // saved::<pairId>               a row in the saved tray
@@ -359,14 +360,14 @@ function SavedRowBody({
       </button>
       <span className="mini-swatches" aria-hidden="true">
         <span style={{ backgroundColor: pair.dmc.hex }} />
-        <span style={{ backgroundColor: pair.anchor.hex }} />
+        <span {...swatchProps(pair.anchor)} />
       </span>
       <span className="saved-row-text">
         <span className="saved-row-codes">
-          DMC {pair.dmc.code} · ANC {pair.anchor.code}
+          DMC {pair.dmc.code} · ANC {pair.anchor?.code ?? PENDING_CODE}
         </span>
         <span className="muted-text">
-          {pair.dmc.name} · {pair.anchor.name}
+          {pair.dmc.name} · {pair.anchor?.name ?? "Anchor match pending"}
         </span>
       </span>
       {!lifted && (
@@ -445,11 +446,11 @@ function DrawerItemBody({
       </button>
       <span className="mini-swatches" aria-hidden="true">
         <span style={{ backgroundColor: pair.dmc.hex }} />
-        <span style={{ backgroundColor: pair.anchor.hex }} />
+        <span {...swatchProps(pair.anchor)} />
       </span>
       <span className="drawer-item-codes">
         <span>DMC {pair.dmc.code}</span>
-        <span>ANC {pair.anchor.code}</span>
+        <span>ANC {pair.anchor?.code ?? PENDING_CODE}</span>
       </span>
     </div>
   );
@@ -581,7 +582,7 @@ function ChipBody({
       </div>
       <div className="chip-colors" aria-hidden="true">
         <span className="swatch-grain" style={{ backgroundColor: pair.dmc.hex }} />
-        <span className="swatch-grain" style={{ backgroundColor: pair.anchor.hex }} />
+        <span {...swatchProps(pair.anchor, "swatch-grain")} />
       </div>
       <dl className="chip-codes">
         <div>
@@ -593,10 +594,10 @@ function ChipBody({
         </div>
         <div>
           <dt>
-            <i style={{ backgroundColor: pair.anchor.hex }} />
+            <i {...swatchProps(pair.anchor)} />
             ANCHOR
           </dt>
-          <dd>{pair.anchor.code}</dd>
+          <dd>{pair.anchor?.code ?? PENDING_CODE}</dd>
         </div>
       </dl>
       <p className="chip-name">{pair.dmc.name}</p>

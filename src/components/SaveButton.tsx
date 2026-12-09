@@ -8,7 +8,7 @@ export function SaveButton({ pairId, className = "" }: { pairId: string; classNa
   const { saved } = useThreadStore();
   const isSaved = saved.includes(pairId);
   const pair = getPair(pairId);
-  const label = pair ? `DMC ${pair.dmc.code} / Anchor ${pair.anchor.code}` : pairId;
+  const label = pair ? `DMC ${pair.dmc.code}${pair.anchor ? ` / Anchor ${pair.anchor.code}` : ""}` : pairId;
 
   return (
     <button

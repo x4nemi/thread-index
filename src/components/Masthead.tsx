@@ -44,9 +44,6 @@ export function Masthead() {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <p>
-        Source: <strong>Yarnspirations Anchor conversion chart</strong>
-      </p>
       <p className="mono-label">THREAD INDEX / SAMPLE LIBRARY</p>
     </footer>
   );

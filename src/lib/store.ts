@@ -16,15 +16,15 @@ export interface ThreadState {
   palettes: Palette[];
 }
 
-const STORAGE_KEY = "thread-index:v1";
+/**
+ * Bump the version to start everyone from an empty state (old keys are removed on load).
+ * v1 held test data from before the full DMC library launched.
+ */
+const STORAGE_KEY = "thread-index:v2";
+const OLD_STORAGE_KEYS = ["thread-index:v1"];
 
-const DEFAULT_STATE: ThreadState = {
-  saved: ["666", "947", "307", "3816", "809", "603"],
-  palettes: [
-    { id: "spring-garden", name: "Spring garden", colors: ["307", "3816", "809", "603"] },
-    { id: "autumn-sampler", name: "Autumn sampler", colors: ["666", "947", "307"] },
-  ],
-};
+/** New visitors start with nothing saved and no palettes. */
+const DEFAULT_STATE: ThreadState = { saved: [], palettes: [] };
 
 let state: ThreadState | null = null;
 const listeners = new Set<() => void>();
@@ -50,6 +50,7 @@ function clean(value: ThreadState): ThreadState {
 function load(): ThreadState {
   if (state) return state;
   try {
+    OLD_STORAGE_KEYS.forEach((key) => window.localStorage.removeItem(key));
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     state = isValid(parsed) ? clean(parsed) : DEFAULT_STATE;

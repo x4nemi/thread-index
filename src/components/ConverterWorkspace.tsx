@@ -2,8 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import {
+  ANCHOR_MATCH_COUNT,
   BRAND_LABEL,
   EXAMPLE_PAIR_IDS,
+  PENDING_CODE,
   THREAD_PAIRS,
   findPair,
   getPair,
@@ -14,8 +16,10 @@ import {
 } from "@/data/threads";
 import { ArrowRightIcon, CloseIcon, InfoIcon, SearchIcon } from "./Icons";
 import { SaveButton } from "./SaveButton";
+import { swatchProps } from "./swatch";
 
-type Lookup = { query: string; pair: ThreadPair | undefined };
+/** `unmatched`: the shade that was selected before switching to Anchor, when it has no Anchor match. */
+type Lookup = { query: string; pair: ThreadPair | undefined; unmatched?: ThreadPair };
 
 export function ConverterWorkspace() {
   const [brand, setBrand] = useState<Brand>("dmc");
@@ -29,9 +33,14 @@ export function ConverterWorkspace() {
   const switchBrand = (next: Brand) => {
     if (next === brand) return;
     // Keep the same thread selected, shown in the new brand's numbering.
-    const code = lookup.pair ? lookup.pair[next].code : "";
+    const thread = lookup.pair ? lookup.pair[next] : null;
+    const code = thread?.code ?? "";
     setBrand(next);
     setQuery(code);
+    if (lookup.pair && !thread) {
+      setLookup({ query: "", pair: undefined, unmatched: lookup.pair });
+      return;
+    }
     runLookup(code, next);
   };
 
@@ -81,7 +90,8 @@ export function ConverterWorkspace() {
           <div className="examples">
             <span>Try:</span>
             {EXAMPLE_PAIR_IDS.map((id) => {
-              const code = getPair(id)![brand].code;
+              const code = getPair(id)?.[brand]?.code;
+              if (!code) return null;
               return (
                 <button
                   key={id}
@@ -133,22 +143,30 @@ function BrandToggle({ value, onChange }: { value: Brand; onChange: (brand: Bran
 }
 
 function MatchDetails({ brand, lookup }: { brand: Brand; lookup: Lookup }) {
-  const { pair, query } = lookup;
+  const { pair, query, unmatched } = lookup;
+  const match = pair ? pair[otherBrand(brand)] : null;
   return (
     <div className="match" aria-live="polite">
       <div className="match-heading">
         <h3>Suggested match</h3>
-        {pair && <span className="tag">APPROXIMATE</span>}
+        {match && <span className="tag">APPROXIMATE</span>}
       </div>
       {pair ? (
         <>
-          <ThreadRow brand={brand} thread={pair[brand]} tone="source" />
+          <ThreadRow brand={brand} thread={pair[brand]!} tone="source" />
           <ThreadRow brand={otherBrand(brand)} thread={pair[otherBrand(brand)]} tone="match" />
           <div className="match-save">
             <SaveButton pairId={pair.id} />
             <span>Save this pair to your palettes</span>
           </div>
         </>
+      ) : unmatched ? (
+        <div className="no-match">
+          <p className="no-match-title">No Anchor match for DMC {unmatched.dmc.code} yet</p>
+          <p>
+            {unmatched.dmc.name} isn&rsquo;t in our Anchor chart yet. Enter an Anchor number, or switch back to DMC.
+          </p>
+        </div>
       ) : (
         <div className="no-match">
           <p className="no-match-title">
@@ -161,21 +179,23 @@ function MatchDetails({ brand, lookup }: { brand: Brand; lookup: Lookup }) {
   );
 }
 
-function ThreadRow({ brand, thread, tone }: { brand: Brand; thread: Thread; tone: "source" | "match" }) {
+function ThreadRow({ brand, thread, tone }: { brand: Brand; thread: Thread | null; tone: "source" | "match" }) {
   return (
-    <div className={`thread-row is-${tone}`}>
-      <span className="thread-swatch swatch-grain" style={{ backgroundColor: thread.hex }} />
+    <div className={`thread-row is-${tone} ${thread ? "" : "is-pending"}`}>
+      <span {...swatchProps(thread, "thread-swatch swatch-grain")} />
       <div className="thread-row-text">
         <span className="mono-label">{BRAND_LABEL[brand].toUpperCase()}</span>
-        <strong>{thread.name}</strong>
+        <strong>{thread ? thread.name : `${BRAND_LABEL[brand]} match pending`}</strong>
       </div>
-      <span className="thread-row-code">{thread.code}</span>
+      <span className="thread-row-code">{thread ? thread.code : PENDING_CODE}</span>
     </div>
   );
 }
 
 function ShadeLibrary({ brand }: { brand: Brand }) {
   const second = otherBrand(brand);
+  // Browsing by Anchor only makes sense for shades that have an Anchor match.
+  const pairs = brand === "dmc" ? THREAD_PAIRS : THREAD_PAIRS.filter((p) => p.anchor);
   return (
     <section className="library" aria-labelledby="library-title">
       <div className="section-heading">
@@ -186,27 +206,36 @@ function ShadeLibrary({ brand }: { brand: Brand }) {
       </div>
       <div className="library-guidance">
         <p>
-          Each card shows {brand === "dmc" ? "a DMC" : "an Anchor"} shade next to its {BRAND_LABEL[second]} match.
+          {brand === "dmc"
+            ? "Every DMC shade, next to its Anchor match where our chart has one."
+            : "Each card shows an Anchor shade next to its DMC match."}
         </p>
-        <p className="mono-label">{String(THREAD_PAIRS.length).padStart(2, "0")} SHADE PAIRS</p>
+        <p className="mono-label">
+          {brand === "dmc"
+            ? `${pairs.length} DMC SHADES · ${String(ANCHOR_MATCH_COUNT).padStart(2, "0")} WITH ANCHOR MATCH`
+            : `${String(pairs.length).padStart(2, "0")} SHADE PAIRS`}
+        </p>
       </div>
       <ul className="shade-grid">
-        {THREAD_PAIRS.map((pair) => (
+        {pairs.map((pair) => (
           <li key={pair.id} className="shade-card">
             <div className="shade-swatches">
               {[brand, second].map((b) => (
-                <span key={b} className="swatch-grain" style={{ backgroundColor: pair[b].hex }} />
+                <span key={b} {...swatchProps(pair[b], "swatch-grain")} />
               ))}
               <SaveButton pairId={pair.id} className="on-card" />
             </div>
             <div className="shade-details">
-              {[brand, second].map((b) => (
-                <div key={b}>
-                  <span className="mono-label">{BRAND_LABEL[b].toUpperCase()}</span>
-                  <span className="shade-code">{pair[b].code}</span>
-                  <span className="shade-name">{pair[b].name}</span>
-                </div>
-              ))}
+              {[brand, second].map((b) => {
+                const thread = pair[b];
+                return (
+                  <div key={b}>
+                    <span className="mono-label">{BRAND_LABEL[b].toUpperCase()}</span>
+                    <span className="shade-code">{thread ? thread.code : PENDING_CODE}</span>
+                    <span className="shade-name">{thread ? thread.name : "Match pending"}</span>
+                  </div>
+                );
+              })}
             </div>
           </li>
         ))}
